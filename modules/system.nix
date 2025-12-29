@@ -1,139 +1,49 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
-  # ═══════════════════════════════════════════════════════════════════════════
-  # SYSTEM.NIX - Podstawowa konfiguracja systemu
-  # ═══════════════════════════════════════════════════════════════════════════
-  # Bootloader, kernel, użytkownicy, lokalizacja, optymalizacje systemowe.
-  # Podstawowy fundament dla całego systemu NixOS.
-  # ═══════════════════════════════════════════════════════════════════════════
-
-  # ┌─────────────────────────────────────────────────────────────────────┐
-  # │ PAKIETY UNFREE                                                      │
-  # └─────────────────────────────────────────────────────────────────────┘
-  # Pozwala na instalację pakietów non-free (Steam, Discord, Chrome, etc)
-  
   nixpkgs.config.allowUnfree = true;
 
-  # ┌─────────────────────────────────────────────────────────────────────┐
-  # │ BOOTLOADER                                                          │
-  # └─────────────────────────────────────────────────────────────────────┘
-  
+  # Bootloader (UEFI)
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # ┌─────────────────────────────────────────────────────────────────────┐
-  # │ KERNEL - Linux Zen                                                  │
-  # └─────────────────────────────────────────────────────────────────────┘
-  # Zen kernel: optymalizowany pod desktop/gaming (niższe latencje)
-  
+  # Kernel – Legion Go
   boot.kernelPackages = pkgs.linuxPackages_zen;
-  
-  # Parametry kernel dla AMD GPU i CPU
+
   boot.kernelParams = [
-    "amdgpu.ppfeaturemask=0xffffffff"   # Odblokowuje wszystkie funkcje AMD GPU
-    "amd_pstate=active"                 # Nowoczesny driver zarządzania energią AMD
+    "amd_pstate=active"
+    "amdgpu.ppfeaturemask=0xffffffff"
+    "mem_sleep_default=s2idle"
   ];
-  
-  # Moduły kernel
-  boot.kernelModules = [ "msr" ];           # Model-Specific Registers (TDP control)
-  boot.initrd.kernelModules = [ "amdgpu" ]; # AMD GPU w initramfs (wczesny start)
 
-  # ┌─────────────────────────────────────────────────────────────────────┐
-  # │ ZARZĄDZANIE ENERGIĄ CPU                                             │
-  # └─────────────────────────────────────────────────────────────────────┘
-  
-  powerManagement = {
+  services.fstrim.enable = true;
+
+  # DISPLAY MANAGER – ZAWSZE
+  services.xserver.enable = true;
+  services.displayManager.sddm.enable = true;
+
+  # Users
+  users.mutableUsers = true;
+
+  # Power management
+  services.tlp = {
+    enable = lib.mkDefault true;
+    settings = {
+      CPU_SCALING_GOVERNOR_ON_BAT = "schedutil";
+      CPU_ENERGY_PERF_POLICY_ON_BAT = "balance_power";
+    };
+  };
+
+  # CRITICAL for Legion Go (MediaTek MT7922)
+  hardware.enableRedistributableFirmware = true;
+
+  hardware.bluetooth = {
     enable = true;
-    cpuFreqGovernor = "schedutil";  # Balans wydajność/oszczędzanie
+    powerOnBoot = true;
   };
 
-  # ┌─────────────────────────────────────────────────────────────────────┐
-  # │ OPTYMALIZACJE SYSTEMOWE                                             │
-  # └─────────────────────────────────────────────────────────────────────┘
-  
-  boot.kernel.sysctl = {
-    # Gaming optimizations
-    "vm.swappiness" = 10;             # Rzadziej używaj swap (więcej w RAM)
-    "vm.vfs_cache_pressure" = 50;     # Trzymaj więcej cache'u w pamięci
-  };
+  services.blueman.enable = true;
 
-  # ┌─────────────────────────────────────────────────────────────────────┐
-  # │ STREFA CZASOWA I LOKALIZACJA                                        │
-  # └─────────────────────────────────────────────────────────────────────┘
-  
-  time.timeZone = "Europe/Warsaw";
-  i18n.defaultLocale = "pl_PL.UTF-8";
-  
-  console = {
-    font = "Lat2-Terminus16";
-    keyMap = "pl";
-  };
-
-  # ┌─────────────────────────────────────────────────────────────────────┐
-  # │ UŻYTKOWNIK                                                          │
-  # └─────────────────────────────────────────────────────────────────────┘
-  
-  users.users.draxmen = {
-    isNormalUser = true;
-    description = "Draxmen";
-    extraGroups = [ 
-      "networkmanager"    # Zarządzanie siecią
-      "wheel"             # Sudo privileges
-      "video"             # Dostęp do GPU/brightness
-      "audio"             # Dostęp do urządzeń audio
-      "input"             # Dostęp do kontrolerów (Legion Go)
-      "i2c"               # DDC/CI kontrola zewnętrznych monitorów (ddcutil)
-    ];
-  };
-
-services.openssh = {
-  enable = true;
-  settings = {
-    PermitRootLogin = "no";           # Bezpieczeństwo - brak root login
-    PasswordAuthentication = true;    # Logowanie hasłem
-  };
-};
-
-networking.firewall.allowedTCPPorts = [ 22 ];  # Port SSH
-
-  # ┌─────────────────────────────────────────────────────────────────────┐
-  # │ ZRAM SWAP - Kompresowany RAM                                        │
-  # └─────────────────────────────────────────────────────────────────────┘
-  # Dodaje ~8GB wirtualnego RAM bez użycia dysku (kompresja w locie)
-  # Idealne dla handhelda - brak wear na SSD
-  
-  zramSwap = {
-    enable = true;
-    algorithm = "zstd";       # Szybka kompresja
-    memoryPercent = 50;       # 50% z 16GB = 8GB zram
-  };
-
-  # ┌─────────────────────────────────────────────────────────────────────┐
-  # │ EARLYOOM - Out Of Memory Killer                                     │
-  # └─────────────────────────────────────────────────────────────────────┘
-  # Zabija procesy gdy kończy się RAM zamiast zamrażać cały system
-  # Szczególnie ważne podczas gaming (memory leaks w grach)
-  
-  services.earlyoom = {
-    enable = true;
-    freeMemThreshold = 5;     # Reakcja gdy <5% wolnego RAM
-    freeSwapThreshold = 5;    # Reakcja gdy <5% wolnego SWAP/ZRAM
-  };
-
-  # ┌─────────────────────────────────────────────────────────────────────┐
-  # │ NIX - USTAWIENIA                                                    │
-  # └─────────────────────────────────────────────────────────────────────┘
-  
-  nix.settings = {
-    experimental-features = [ "nix-command" "flakes" ];  # Nowoczesne Nix
-    auto-optimise-store = true;                          # Deduplikacja /nix/store
-  };
-
-  # Automatyczne czyszczenie starych generacji (oszczędność miejsca)
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";                   # Co tydzień
-    options = "--delete-older-than 7d"; # Usuń starsze niż 7 dni
-  };
+  systemd.defaultUnit = "graphical.target";
+  services.power-profiles-daemon.enable = lib.mkForce false;
 }

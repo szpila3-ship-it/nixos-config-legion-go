@@ -1,0 +1,35 @@
+# Hardware configuration (specyficzny dla maszyny)
+hardware-configuration.nix
+
+# Build artifacts
+result
+result-*
+
+# Backup files
+*.backup
+*.bak
+*~
+
+# Sensitive data
+secrets.nix
+secrets/
+*.key
+*.pem
+*.password
+*.secret
+
+# Samba passwords (WAŻNE!)
+smbpasswd
+private/
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+.*.swp
+.*.swo
+
+# Editor files
+.vscode/
+.idea/
+*.sublime-*

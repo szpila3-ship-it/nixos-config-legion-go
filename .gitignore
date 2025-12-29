@@ -33,3 +33,6 @@ private/
 .vscode/
 .idea/
 *.sublime-*
+
+# Flakes (opcjonalnie - zazwyczaj commituje się flake.lock dla reprodukowalności)
+# flake.lock

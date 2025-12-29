@@ -3,6 +3,9 @@
 {
   nixpkgs.config.allowUnfree = true;
 
+  # Flakes support
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+
   # Bootloader (UEFI)
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
@@ -17,10 +20,6 @@
   ];
 
   services.fstrim.enable = true;
-
-  # DISPLAY MANAGER – ZAWSZE
-  services.xserver.enable = true;
-  services.displayManager.sddm.enable = true;
 
   # Users
   users.mutableUsers = true;

@@ -10,13 +10,11 @@
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
-  # Bootloader (UEFI)
+  # === BOOT ===
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Kernel – Legion Go
   boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_zen;
-
   boot.kernelParams = [
     "amd_pstate=active"
     "amdgpu.ppfeaturemask=0xffffffff"
@@ -25,13 +23,11 @@
 
   services.fstrim.enable = true;
 
-  users.mutableUsers = true;
-
-  # Power management
+  # === POWER ===
   services.tlp.enable = lib.mkDefault true;
   services.power-profiles-daemon.enable = lib.mkForce false;
 
-  # Firmware / Bluetooth
+  # === FIRMWARE / BT ===
   hardware.enableRedistributableFirmware = true;
 
   hardware.bluetooth = {
@@ -41,9 +37,7 @@
 
   services.blueman.enable = true;
 
-  systemd.defaultUnit = "graphical.target";
-
-  # === SYSTEM / LOCALE ===
+  # === LOCALE ===
   networking.hostName = "legion-go";
   time.timeZone = "Europe/Warsaw";
 
@@ -65,10 +59,20 @@
     variant = "";
   };
 
-  programs.firefox.enable = true;
-  nix.package = pkgs.nixVersions.nix_2_18;
+  environment.sessionVariables = {
+    NIXOS_OZONE_WL = "1";
+  };
+
+  systemd.defaultUnit = "graphical.target";
+
+  systemd.services.NetworkManager-wait-online.enable = false;
+  services.upower.enable = lib.mkForce false;
+
+
 
   # === USER ===
+  users.mutableUsers = true;
+
   users.users.draxmen = {
     isNormalUser = true;
     description = "draxmen";
@@ -82,10 +86,23 @@
     ];
   };
 
+  programs.firefox.enable = true;
+  nix.package = pkgs.nixVersions.nix_2_18;
+
   # === PROFILES ===
   myProfiles.handheld.enable = false;
 
-  # === PROFILE SWITCH SERVICES ===
+  # === PROFILE STATE FILE (runtime) ===
+  systemd.services.profile-default-handheld = {
+    description = "Default NixOS profile: handheld";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "systemd-tmpfiles-setup.service" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "/bin/sh -c 'echo handheld > /run/nixos-profile-mode'";
+    };
+  };
+
   systemd.services.set-profile-docked = {
     description = "Switch NixOS profile to DOCKED";
     serviceConfig = {
@@ -102,12 +119,41 @@
     };
   };
 
-  systemd.services.profile-default-handheld = {
-    description = "Default NixOS profile: handheld";
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "/bin/sh -c 'echo handheld > /run/nixos-profile-mode'";
-    };
+  services.journald.extraConfig = ''
+  SystemMaxUse=200M
+  RuntimeMaxUse=100M
+  MaxRetentionSec=7day
+'';
+
+
+  # === CLI PROFILE SWITCH ===
+  environment.systemPackages = with pkgs; [
+    (writeShellScriptBin "profile" ''
+      set -e
+      case "$1" in
+        docked)
+          echo docked > /run/nixos-profile-mode
+          ;;
+        handheld)
+          echo handheld > /run/nixos-profile-mode
+          ;;
+        *)
+          echo "Usage: profile docked|handheld"
+          exit 1
+          ;;
+      esac
+    '')
+  ];
+
+  systemd.services.detect-dock = {
+  description = "Detect external display (dock vs handheld)";
+  wantedBy = [ "multi-user.target" ];
+
+  serviceConfig = {
+    Type = "oneshot";
+    ExecStart = "/bin/sh -c 'sleep 5; for f in /sys/class/drm/card*-DP-*/status; do if [ \"$(cat $f)\" = \"connected\" ]; then echo docked > /run/nixos-profile-mode; exit 0; fi; done; echo handheld > /run/nixos-profile-mode'";
   };
+};
+
+
 }

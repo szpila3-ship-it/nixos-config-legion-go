@@ -4,6 +4,7 @@
   # === NETWORKING ===
   networking.hostName = "legion-go";
   networking.networkmanager.enable = true;
+  networking.firewall.enable = false;
 
   # === OPTYMALIZACJE SIECIOWE ===
   boot.kernel.sysctl = {

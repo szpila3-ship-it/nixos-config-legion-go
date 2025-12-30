@@ -14,13 +14,6 @@
     #=============================================================
     # Google Chrome z optymalizacjami Wayland
     #=============================================================
-    (google-chrome.override {
-      commandLineArgs = [
-        "--enable-features=UseOzonePlatform,WaylandWindowDecorations"
-        "--ozone-platform=wayland"
-        "--enable-wayland-ime"
-      ];
-    })
     firefox
 
     # ============================================================
@@ -51,7 +44,6 @@
     # ============================================================
     # EDYTORY / DEV
     # ============================================================
-    vscodium
     poedit
 
     # ============================================================
@@ -66,7 +58,6 @@
     rustdesk
     qdirstat
     tealdeer
-    fastfetch
     mesa-demos
     powertop
     lm_sensors
@@ -88,8 +79,7 @@
     # KOMUNIKATORY
     # ============================================================
     discord
-    signal-desktop
-    telegram-desktop
+
 
     # ============================================================
     # KDE / MULTIMEDIA
@@ -136,7 +126,6 @@
     lutris            # Uniwersalny launcher (Steam, Wine, emulatory)
     heroic            # Epic Games Store / GOG (native)
     bottles           # Zarządzanie prefixami Wine w kontenerach
-    # faugus-launcher   # Frontend do gier Windows (Wine/Proton) - nie dostępny w nixpkgs
 
     # ============================================================
     # NARZĘDZIA GAMINGOWE / PROTON / OVERLAY

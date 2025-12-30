@@ -1,16 +1,39 @@
-# Hardware configuration (specyficzny dla maszyny)
-hardware-configuration.nix
-
-# Build artifacts
+# ===============================
+# Nix build artifacts
+# ===============================
 result
 result-*
+*.drv
+*.log
 
-# Backup files
+# ===============================
+# Backups / temporary
+# ===============================
 *.backup
 *.bak
 *~
+*.tmp
 
-# Sensitive data
+# ===============================
+# Editor / IDE
+# ===============================
+.vscode/
+.idea/
+*.sublime-*
+*.swp
+*.swo
+.*.swp
+.*.swo
+
+# ===============================
+# Direnv
+# ===============================
+.direnv
+.envrc
+
+# ===============================
+# Secrets / private data
+# ===============================
 secrets.nix
 secrets/
 *.key
@@ -18,21 +41,13 @@ secrets/
 *.password
 *.secret
 
-# Samba passwords (WAŻNE!)
+# ===============================
+# Samba credentials (IMPORTANT)
+# ===============================
 smbpasswd
 private/
 
-# Temporary files
-*.tmp
-*.swp
-*.swo
-.*.swp
-.*.swo
-
-# Editor files
-.vscode/
-.idea/
-*.sublime-*
-
-# Flakes (opcjonalnie - zazwyczaj commituje się flake.lock dla reprodukowalności)
-# flake.lock
+# ===============================
+# OS junk
+# ===============================
+.DS_Store

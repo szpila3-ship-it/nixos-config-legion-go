@@ -3,7 +3,8 @@
 {
   imports = [
     ./modules
-  ] ++ lib.optional (builtins.pathExists ./hardware-configuration.nix) ./hardware-configuration.nix;
+    ./hardware-configuration.nix
+  ];
 
   networking.hostName = "legion-go";
   time.timeZone = "Europe/Warsaw";
@@ -22,11 +23,15 @@
   };
 
   services.xserver = {
-    layout = "pl";
-    xkbVariant = "";
+    xkb = {
+      layout = "pl";
+      variant = "";
+    };
   };
   
   programs.firefox.enable = true;
+    nix.package = pkgs.nixVersions.nix_2_18;
+
 
   users.users.draxmen = {
     isNormalUser = true;

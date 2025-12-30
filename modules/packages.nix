@@ -56,7 +56,7 @@
     # ============================================================
     # IKONY / WYGLĄD
     # ============================================================
-    adwaita-icon-theme
+    gnome.adwaita-icon-theme
     papirus-icon-theme
 
     # ============================================================
@@ -135,7 +135,7 @@
     lutris            # Uniwersalny launcher (Steam, Wine, emulatory)
     heroic            # Epic Games Store / GOG (native)
     bottles           # Zarządzanie prefixami Wine w kontenerach
-    faugus-launcher   # Frontend do gier Windows (Wine/Proton)
+    # faugus-launcher   # Frontend do gier Windows (Wine/Proton) - nie dostępny w nixpkgs
 
     # ============================================================
     # NARZĘDZIA GAMINGOWE / PROTON / OVERLAY

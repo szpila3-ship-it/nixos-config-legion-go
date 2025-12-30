@@ -11,5 +11,7 @@ lib.mkIf config.myProfiles.handheld.enable {
   environment.variables.KWIN_TOUCHSCREEN_MODE = "1";
 
   # Zachowanie przycisku power
-  services.logind.settings.Login.HandlePowerKey = "suspend";
+  services.logind.extraConfig = ''
+    HandlePowerKey=suspend
+  '';
 }

@@ -1,7 +1,12 @@
 { config, lib, pkgs, ... }:
 
 {
-  nixpkgs.config.allowUnfree = true;
+  nixpkgs.config = {
+    allowUnfree = true;
+    permittedInsecurePackages = [
+      "qbittorrent-4.6.4"
+    ];
+  };
 
   # Flakes support
   nix.settings.experimental-features = [ "nix-command" "flakes" ];

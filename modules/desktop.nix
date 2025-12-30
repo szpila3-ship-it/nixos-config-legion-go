@@ -5,17 +5,17 @@
   services.xserver.enable = true;
 
   services.displayManager.sddm = {
-  enable = true;
-  wayland.enable = true;
+    enable = true;
+    wayland.enable = true;
+  };
 
   # ============================================================
   # AUTOLOGIN
   # ============================================================
-  autoLogin = {
+  services.displayManager.autoLogin = {
     enable = true;
     user = "draxmen";
   };
-};
   services.displayManager.defaultSession = "plasma";
 
   services.desktopManager.plasma6.enable = true;
@@ -31,10 +31,10 @@
     NIXOS_OZONE_WL = "1";
   };
 
-  i18n.inputMethod = {
-  enable = true;
-  type = "ibus";
-  };
+  # Input Method - IBUS (dla klawiatury ekranowej)
+  # Uwaga: W NixOS 24.05 składnia może się różnić
+  # Jeśli nie działa, skonfiguruj przez Home Manager lub usuń tę sekcję
+  # i18n.inputMethod.enabled = "ibus";
   # Klawiatura ekranowa – Maliit
   systemd.user.services.maliit-server = {
     description = "Maliit virtual keyboard";

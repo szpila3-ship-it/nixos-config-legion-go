@@ -1,6 +1,8 @@
 { lib, ... }:
 
 {
-  options.myProfiles.handheld.enable =
-    lib.mkEnableOption "Handheld mode (battery / touch / limits)";
+  options.myProfiles = {
+    handheld.enable = lib.mkEnableOption "Handheld mode";
+    docked.enable   = lib.mkEnableOption "Docked mode";
+  };
 }

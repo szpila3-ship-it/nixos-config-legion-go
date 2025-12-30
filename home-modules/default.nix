@@ -1,3 +1,5 @@
+{ ... }:
+
 {
   # Importuj tutaj moduły Home Manager
   # imports = [
@@ -5,4 +7,3 @@
   #   ./shell.nix
   # ];
 }
-

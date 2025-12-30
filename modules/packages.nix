@@ -21,6 +21,7 @@
         "--enable-wayland-ime"
       ];
     })
+    firefox
 
     # ============================================================
     # ARCHIWA / KOMPRESJA

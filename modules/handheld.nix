@@ -7,11 +7,11 @@ lib.mkIf config.myProfiles.handheld.enable {
     CPU_MAX_PERF_ON_BAT = 50;
   };
 
-  # Tryb dotykowy
+  # Touch-friendly Plasma
   environment.variables.KWIN_TOUCHSCREEN_MODE = "1";
 
-  # Zachowanie przycisku power
-  services.logind.extraConfig = ''
+  # Handheld UX: suspend on power key
+  services.logind.extraConfig = lib.mkAfter ''
     HandlePowerKey=suspend
   '';
 }

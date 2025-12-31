@@ -51,11 +51,10 @@ cat /run/nixos-profile-mode
 │   ├── docking.nix
 │   └── profiles-options.nix
 ├── home.nix
-├── home-modules/
-│   └── default.nix
+|
+│  
 ├── README.md
 └── INSTALL.md
-
 ---
 
 ## 🚀 Quick start

@@ -9,6 +9,7 @@
   };
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.package = pkgs.nixVersions.nix_2_18;
 
   # === BOOT ===
   boot.loader.systemd-boot.enable = true;
@@ -22,8 +23,6 @@
   ];
 
   services.fstrim.enable = true;
-
-
 
   # === POWER ===
   services.tlp.enable = lib.mkDefault true;
@@ -55,20 +54,16 @@
     LC_TIME = "pl_PL.UTF-8";
   };
 
-  services.xserver.xkb = {
-    layout = "pl";
-    variant = "";
-  };
+  services.xserver.xkb.layout = "pl";
 
   systemd.defaultUnit = "graphical.target";
 
-  # === PERFORMANCE / BOOT SPEED ===
+  # === NETWORK / POWER TUNING ===
   systemd.services.NetworkManager-wait-online.enable = false;
   services.upower.enable = lib.mkForce false;
 
-  # === NETWORKING (NO WALLET, SYSTEM STORAGE) ===
-
   security.polkit.enable = true;
+
   security.polkit.extraConfig = ''
     polkit.addRule(function(action, subject) {
       if (action.id.indexOf("org.freedesktop.NetworkManager") == 0 &&
@@ -78,104 +73,20 @@
     });
   '';
 
-  # === USER ===
+  # === USERS ===
   users.mutableUsers = true;
 
   users.users.draxmen = {
-  isNormalUser = true;
-  description = "draxmen";
-  extraGroups = [
-    "wheel"
-    "networkmanager"
-    "audio"
-    "video"
-    "input"
-    "lp"
-  ];
-};
-
-# === BASH - ładowanie kluczy API z pliku ===
-  programs.bash = {
-    interactiveShellInit = ''
-      # Load OpenAI API key if exists
-      if [ -f ~/.config/secrets/openai-key ]; then
-        export $(cat ~/.config/secrets/openai-key | xargs)
-      fi
-    '';
-  };
-
-  # === SYSTEM TOOLS ===
-  programs.firefox.enable = true;
-  nix.package = pkgs.nixVersions.nix_2_18;
-
-  # === PROFILES ===
-  myProfiles.handheld.enable = false;
-
-  # === PROFILE STATE FILE ===
-  systemd.services.profile-default-handheld = {
-    description = "Default NixOS profile: handheld";
-    wantedBy = [ "multi-user.target" ];
-    after = [ "systemd-tmpfiles-setup.service" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "/bin/sh -c 'echo handheld > /run/nixos-profile-mode'";
-    };
-  };
-
-  systemd.services.set-profile-docked = {
-    description = "Switch NixOS profile to DOCKED";
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "/bin/sh -c 'echo docked > /run/nixos-profile-mode'";
-    };
-  };
-
-  systemd.services.set-profile-handheld = {
-    description = "Switch NixOS profile to HANDHELD";
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = "/bin/sh -c 'echo handheld > /run/nixos-profile-mode'";
-    };
-  };
-
-  # === CLI PROFILE SWITCH ===
-  environment.systemPackages = with pkgs; [
-    (writeShellScriptBin "profile" ''
-      set -e
-      case "$1" in
-        docked)
-          echo docked > /run/nixos-profile-mode
-          ;;
-        handheld)
-          echo handheld > /run/nixos-profile-mode
-          ;;
-        *)
-          echo "Usage: profile docked|handheld"
-          exit 1
-          ;;
-      esac
-    '')
-  ];
-
-  # === AUTO DOCK DETECTION ===
-  systemd.services.detect-dock = {
-    description = "Detect external display (dock vs handheld)";
-    wantedBy = [ "multi-user.target" ];
-    serviceConfig = {
-      Type = "oneshot";
-      ExecStart = ''
-        /bin/sh -c '
-          sleep 5
-          for f in /sys/class/drm/card*-DP-*/status; do
-            if [ "$(cat $f)" = "connected" ]; then
-              echo docked > /run/nixos-profile-mode
-              exit 0
-            fi
-          done
-          echo handheld > /run/nixos-profile-mode
-        '
-      '';
-    };
+    isNormalUser = true;
+    description = "draxmen";
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+      "audio"
+      "video"
+      "input"
+      "lp"
+    ];
   };
 
   # === LOG LIMITS ===
@@ -184,13 +95,4 @@
     RuntimeMaxUse=100M
     MaxRetentionSec=7day
   '';
-
-# === ENVIRONMENT - OpenAI API Key dla aplikacji GUI ===
-  environment.etc."profile.d/openai-key.sh".text = ''
-    # Load OpenAI API key for all applications
-    if [ -f "$HOME/.config/secrets/openai-key" ]; then
-      export $(cat "$HOME/.config/secrets/openai-key" | xargs)
-    fi
-  '';
-
 }

@@ -14,29 +14,25 @@
     nixosConfigurations.legion-go = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
 
-      # 👇 zostawiamy – przyda się później
+      # przyda się później
       specialArgs = { inherit inputs; };
 
       modules = [
-        # HOST
         ./hosts/legion-go/configuration.nix
-
-        # HOME MANAGER
         home-manager.nixosModules.home-manager
-        {
+
+        ({ config, ... }: {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
 
-          home-manager.users.draxmen =
-            import ./home/draxmen.nix;
+          home-manager.users.draxmen = import ./home/draxmen.nix;
 
-          # 👇 na razie tylko inputs
           home-manager.extraSpecialArgs = {
-            inherit inputs;
+            myProfiles = config.myProfiles;
           };
 
           home-manager.backupFileExtension = "backup";
-        }
+        })
       ];
     };
   };

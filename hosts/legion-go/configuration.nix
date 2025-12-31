@@ -7,7 +7,6 @@
 
   ../../modules/system.nix
   ../../modules/networking.nix
-  ../../modules/packages.nix
   ../../modules/desktop.nix
   ../../modules/handheld.nix
   ../../modules/docking.nix

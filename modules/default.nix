@@ -7,7 +7,6 @@
     # core system
     ./system.nix
     ./networking.nix
-    ./packages.nix
 
     # desktop & features
     ./desktop.nix

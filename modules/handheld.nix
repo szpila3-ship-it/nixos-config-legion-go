@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 lib.mkIf config.myProfiles.handheld.enable {
 
@@ -14,4 +14,20 @@ lib.mkIf config.myProfiles.handheld.enable {
   services.logind.extraConfig = lib.mkAfter ''
     HandlePowerKey=suspend
   '';
+
+  # Klawiatura ekranowa – Maliit (TYLKO handheld)
+  systemd.user.services.maliit-server = {
+    description = "Maliit virtual keyboard";
+    wantedBy = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.maliit-framework}/bin/maliit-server";
+      Restart = "on-failure";
+      Environment = "MALIIT_DISABLE_HW_KEYBOARD=1";
+    };
+  };
+
+  # Globalnie dla sesji (też OK)
+  environment.sessionVariables = {
+    MALIIT_DISABLE_HW_KEYBOARD = "1";
+  };
 }

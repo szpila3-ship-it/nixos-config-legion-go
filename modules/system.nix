@@ -23,11 +23,13 @@
 
   services.fstrim.enable = true;
 
+
+
   # === POWER ===
   services.tlp.enable = lib.mkDefault true;
   services.power-profiles-daemon.enable = lib.mkForce false;
 
-  # === FIRMWARE / BT ===
+  # === FIRMWARE / BLUETOOTH ===
   hardware.enableRedistributableFirmware = true;
 
   hardware.bluetooth = {
@@ -38,7 +40,6 @@
   services.blueman.enable = true;
 
   # === LOCALE ===
-  networking.hostName = "legion-go";
   time.timeZone = "Europe/Warsaw";
 
   i18n.defaultLocale = "pl_PL.UTF-8";
@@ -59,40 +60,58 @@
     variant = "";
   };
 
-  environment.sessionVariables = {
-    NIXOS_OZONE_WL = "1";
-  };
-
   systemd.defaultUnit = "graphical.target";
 
+  # === PERFORMANCE / BOOT SPEED ===
   systemd.services.NetworkManager-wait-online.enable = false;
   services.upower.enable = lib.mkForce false;
 
+  # === NETWORKING (NO WALLET, SYSTEM STORAGE) ===
 
+  security.polkit.enable = true;
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id.indexOf("org.freedesktop.NetworkManager") == 0 &&
+          subject.isInGroup("networkmanager")) {
+        return polkit.Result.YES;
+      }
+    });
+  '';
 
   # === USER ===
   users.mutableUsers = true;
 
   users.users.draxmen = {
-    isNormalUser = true;
-    description = "draxmen";
-    extraGroups = [
-      "wheel"
-      "networkmanager"
-      "audio"
-      "video"
-      "input"
-      "lp"
-    ];
+  isNormalUser = true;
+  description = "draxmen";
+  extraGroups = [
+    "wheel"
+    "networkmanager"
+    "audio"
+    "video"
+    "input"
+    "lp"
+  ];
+};
+
+# === BASH - ładowanie kluczy API z pliku ===
+  programs.bash = {
+    interactiveShellInit = ''
+      # Load OpenAI API key if exists
+      if [ -f ~/.config/secrets/openai-key ]; then
+        export $(cat ~/.config/secrets/openai-key | xargs)
+      fi
+    '';
   };
 
+  # === SYSTEM TOOLS ===
   programs.firefox.enable = true;
   nix.package = pkgs.nixVersions.nix_2_18;
 
   # === PROFILES ===
   myProfiles.handheld.enable = false;
 
-  # === PROFILE STATE FILE (runtime) ===
+  # === PROFILE STATE FILE ===
   systemd.services.profile-default-handheld = {
     description = "Default NixOS profile: handheld";
     wantedBy = [ "multi-user.target" ];
@@ -119,13 +138,6 @@
     };
   };
 
-  services.journald.extraConfig = ''
-  SystemMaxUse=200M
-  RuntimeMaxUse=100M
-  MaxRetentionSec=7day
-'';
-
-
   # === CLI PROFILE SWITCH ===
   environment.systemPackages = with pkgs; [
     (writeShellScriptBin "profile" ''
@@ -145,15 +157,40 @@
     '')
   ];
 
+  # === AUTO DOCK DETECTION ===
   systemd.services.detect-dock = {
-  description = "Detect external display (dock vs handheld)";
-  wantedBy = [ "multi-user.target" ];
-
-  serviceConfig = {
-    Type = "oneshot";
-    ExecStart = "/bin/sh -c 'sleep 5; for f in /sys/class/drm/card*-DP-*/status; do if [ \"$(cat $f)\" = \"connected\" ]; then echo docked > /run/nixos-profile-mode; exit 0; fi; done; echo handheld > /run/nixos-profile-mode'";
+    description = "Detect external display (dock vs handheld)";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = ''
+        /bin/sh -c '
+          sleep 5
+          for f in /sys/class/drm/card*-DP-*/status; do
+            if [ "$(cat $f)" = "connected" ]; then
+              echo docked > /run/nixos-profile-mode
+              exit 0
+            fi
+          done
+          echo handheld > /run/nixos-profile-mode
+        '
+      '';
+    };
   };
-};
 
+  # === LOG LIMITS ===
+  services.journald.extraConfig = ''
+    SystemMaxUse=200M
+    RuntimeMaxUse=100M
+    MaxRetentionSec=7day
+  '';
+
+# === ENVIRONMENT - OpenAI API Key dla aplikacji GUI ===
+  environment.etc."profile.d/openai-key.sh".text = ''
+    # Load OpenAI API key for all applications
+    if [ -f "$HOME/.config/secrets/openai-key" ]; then
+      export $(cat "$HOME/.config/secrets/openai-key" | xargs)
+    fi
+  '';
 
 }

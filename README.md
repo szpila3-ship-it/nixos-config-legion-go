@@ -35,26 +35,21 @@ cat /run/nixos-profile-mode
 
 ## 🗂 Struktura repo
 
-/etc/nixos/
+/etc/nixos
 ├── flake.nix
 ├── flake.lock
-├── configuration.nix
-├── hardware-configuration.nix
+├── hosts/
+│   └── legion-go/
+│       ├── configuration.nix
+│       ├── hardware-configuration.nix
+│       └── profiles.nix
 ├── modules/
-│   ├── default.nix
 │   ├── system.nix
-│   ├── packages.nix
-│   ├── desktop.nix
 │   ├── networking.nix
-│   ├── gaming.nix
-│   ├── handheld.nix
-│   ├── docking.nix
-│   └── profiles-options.nix
-├── home.nix
-|
-│  
-├── README.md
-└── INSTALL.md
+│   └── …
+├── home/
+│   └── draxmen.nix
+└── README.md
 ---
 
 ## 🚀 Quick start

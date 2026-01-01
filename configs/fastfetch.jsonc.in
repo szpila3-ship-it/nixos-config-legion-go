@@ -11,13 +11,15 @@
   },
 
   "modules": [
-    "os",
-    "kernel",
-    "uptime",
-    "cpu",
-    "gpu",
-    "memory",
-    "shell",
-    "terminal"
+    "OS",
+    "Kernel",
+    "Uptime",
+    "Packages",
+    "CPU",
+    "GPU",
+    "Memory",
+    "Disk",
+    "Shell",
+    "Terminal"
   ]
 }

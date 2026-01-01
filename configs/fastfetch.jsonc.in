@@ -1,0 +1,14 @@
+{ pkgs, ... }:
+
+let
+  LOGO = "nixos"; # <- zmieniasz tylko to
+in
+{
+  programs.fastfetch.enable = true;
+
+  xdg.configFile."fastfetch/config.jsonc".text =
+    builtins.replaceStrings
+      ["@LOGO@"]
+      [LOGO]
+      (builtins.readFile ../configs/fastfetch.jsonc.in);
+}

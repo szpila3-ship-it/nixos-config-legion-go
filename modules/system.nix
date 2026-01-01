@@ -27,8 +27,9 @@
   services.tlp.enable = lib.mkDefault true;
   services.power-profiles-daemon.enable = lib.mkForce false;
 
-  # === FIRMWARE / BLUETOOTH ===
-  hardware.enableRedistributableFirmware = true;
+
+   # === FIRMWARE / BLUETOOTH ===
+  hardware.enableRedistributableFirmware = true;  # ← TYLKO RAZ!
 
   hardware.bluetooth = {
     enable = true;
@@ -36,6 +37,21 @@
   };
 
   services.blueman.enable = true;
+
+  # === AUDIO - PIPEWIRE ===
+  security.rtkit.enable = true;  # ← DODAJ TYLKO TO
+
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+    jack.enable = true;
+    wireplumber.enable = true;
+  };
+
+  # Wyłącz PulseAudio (Pipewire go zastępuje)
+  hardware.pulseaudio.enable = false;
 
   # === LOCALE ===
   time.timeZone = "Europe/Warsaw";

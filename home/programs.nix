@@ -4,9 +4,6 @@
   # === PAKIETY UŻYTKOWNIKA ===
     home.packages = with pkgs; [
     vscodium
-    signal-desktop
-    telegram-desktop
-
 
     # ============================================================
     # PODSTAWOWE NARZĘDZIA
@@ -135,5 +132,12 @@
     # SYSTEMY PLIKÓW
     # ============================================================
     ntfs3g
+
+    # === SAMBA / NETWORK ===
+    cifs-utils        # Montowanie SMB/CIFS
+    samba             # Samba tools (smbclient, etc.)
+
+
+
   ];
 }

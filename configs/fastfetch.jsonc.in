@@ -14,11 +14,9 @@
     "os",
     "kernel",
     "uptime",
-    "packages",
     "cpu",
     "gpu",
     "memory",
-    "disk",
     "shell",
     "terminal"
   ]

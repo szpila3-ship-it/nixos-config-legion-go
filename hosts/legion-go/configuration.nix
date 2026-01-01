@@ -1,17 +1,10 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, ... }:
 
 {
   imports = [
-  ./hardware-configuration.nix
-  ./profiles.nix
+    ./hardware-configuration.nix
+    ./profiles.nix
+  ];
 
-  ../../modules/system.nix
-  ../../modules/networking.nix
-  ../../modules/desktop.nix
-  ../../modules/handheld.nix
-  ../../modules/docking.nix
-  ../../modules/gaming.nix
-];
-
-  system.stateVersion = "24.05";
+  system.stateVersion = "26.05";
 }

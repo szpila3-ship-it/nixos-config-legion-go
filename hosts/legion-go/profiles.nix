@@ -1,16 +1,12 @@
-{ lib, ... }:
-
 {
-  options.myProfiles = {
-    handheld.enable = lib.mkEnableOption "Handheld profile";
-    desktop.enable  = lib.mkEnableOption "Desktop profile";
-    gaming.enable   = lib.mkEnableOption "Gaming profile";
-  };
+  imports = [
+    ../../modules/system.nix
+    ../../modules/networking.nix
+    ../../modules/desktop.nix
+    ../../modules/docking.nix
+    ../../modules/gaming.nix
+    ../../modules/handheld.nix
+  ];
 
-  config.myProfiles = {
-    handheld.enable = false;
-    desktop.enable  = true;
-    gaming.enable   = false;
-  };
+  handheld.enable = true;
 }
-

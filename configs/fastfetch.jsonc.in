@@ -1,14 +1,25 @@
-{ pkgs, ... }:
-
-let
-  LOGO = "nixos"; # <- zmieniasz tylko to
-in
 {
-  programs.fastfetch.enable = true;
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
 
-  xdg.configFile."fastfetch/config.jsonc".text =
-    builtins.replaceStrings
-      ["@LOGO@"]
-      [LOGO]
-      (builtins.readFile ../configs/fastfetch.jsonc.in);
+  "logo": {
+    "type": "@LOGO@",
+    "padding": { "right": 2 }
+  },
+
+  "display": {
+    "separator": " → "
+  },
+
+  "modules": [
+    "os",
+    "kernel",
+    "uptime",
+    "packages",
+    "cpu",
+    "gpu",
+    "memory",
+    "disk",
+    "shell",
+    "terminal"
+  ]
 }

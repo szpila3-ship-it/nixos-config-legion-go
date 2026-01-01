@@ -10,6 +10,8 @@
 
   imports = [
     ./programs.nix
+    ./aliases.nix
+    ./services.nix
     ./services.nix
     ./fastfetch.nix
     #./terminal.nix

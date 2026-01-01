@@ -5,6 +5,7 @@
     ./profiles-options.nix
 
     # core system
+    ./boot.nix
     ./system.nix
     ./networking.nix
 

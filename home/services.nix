@@ -5,23 +5,21 @@
 
   services.mako.enable = true;
 
-  # home/services.nix
-systemd.user.services.maliit-server = {
-  Unit = {
-    Description = "Maliit Input Method";
-    After = [ "graphical-session.target" ];
-  };
+  systemd.user.services.maliit-server = {
+    Unit = {
+      Description = "Maliit Input Method";
+      After = [ "graphical-session.target" ];
+    };
 
-  Service = {
-    ExecStart = "${pkgs.maliit-framework}/bin/maliit-server";
-    Restart = "on-failure";
-    Environment = "MALIIT_DISABLE_HW_KEYBOARD=1";  # ✅ DODAJ TO
-  };
+    Service = {
+      ExecStart = "${pkgs.maliit-framework}/bin/maliit-server";
+      Restart = "on-failure";
+    };
 
-  Install = {
-    WantedBy = [ "default.target" ];
+    Install = {
+      WantedBy = [ "default.target" ];
+    };
   };
-};
 
   programs.git = {
     enable = true;

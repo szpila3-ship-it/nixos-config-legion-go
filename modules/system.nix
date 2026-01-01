@@ -10,26 +10,14 @@
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
-  # === BOOT ===
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
-
-  boot.kernelPackages = lib.mkDefault pkgs.linuxPackages_zen;
-  boot.kernelParams = [
-    "amd_pstate=active"
-    "amdgpu.ppfeaturemask=0xffffffff"
-    "mem_sleep_default=s2idle"
-  ];
-
   services.fstrim.enable = true;
 
   # === POWER ===
   services.tlp.enable = lib.mkDefault true;
   services.power-profiles-daemon.enable = lib.mkForce false;
 
-
-   # === FIRMWARE / BLUETOOTH ===
-  hardware.enableRedistributableFirmware = true;  # ← TYLKO RAZ!
+  # === FIRMWARE / BLUETOOTH ===
+  hardware.enableRedistributableFirmware = true;
 
   hardware.bluetooth = {
     enable = true;
@@ -37,21 +25,6 @@
   };
 
   services.blueman.enable = true;
-
-  # === AUDIO - PIPEWIRE ===
-  security.rtkit.enable = true;  # ← DODAJ TYLKO TO
-
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    alsa.support32Bit = true;
-    pulse.enable = true;
-    jack.enable = true;
-    wireplumber.enable = true;
-  };
-
-  # Wyłącz PulseAudio (Pipewire go zastępuje)
-  hardware.pulseaudio.enable = false;
 
   # === LOCALE ===
   time.timeZone = "Europe/Warsaw";

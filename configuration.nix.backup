@@ -1,0 +1,118 @@
+{ config, pkgs, lib, ... }:
+
+{
+  imports = [ ./hardware-configuration.nix ];
+
+  # Unfree packages (Steam)
+  nixpkgs.config.allowUnfree = true;
+
+  # Flakes
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+
+  # Bootloader rEFInd
+  boot.loader = {
+    efi = {
+      canTouchEfiVariables = true;
+      efiSysMountPoint = "/boot";
+    };
+    grub.enable = false;
+    systemd-boot.enable = false;
+    
+    refind = {
+      enable = true;
+      extraConfig = ''
+        timeout 5
+        use_graphics_for linux
+        hideui singleuser,hints,arrows,badges
+        resolution 1920 1200
+        big_icon_size 256
+        small_icon_size 96
+      '';
+    };
+  };
+
+  # Kernel
+  boot.kernelPackages = pkgs.linuxPackages_latest;
+  boot.kernelParams = [ "quiet" "splash" "amd_pstate=active" ];
+
+  # Network
+  networking = {
+    hostName = "legion-go";
+    networkmanager.enable = true;
+  };
+
+  # Locale PL
+  time.timeZone = "Europe/Warsaw";
+  i18n.defaultLocale = "pl_PL.UTF-8";
+  console = {
+    font = "Lat2-Terminus16";
+    keyMap = "pl";
+  };
+
+  # X11 & Input
+  services.xserver = {
+    enable = true;
+    xkb.layout = "pl";
+    dpi = 135;
+  };
+
+  # KDE Plasma 6
+  services.desktopManager.plasma6.enable = true;
+  services.libinput.enable = true;
+
+  # Display Manager
+  services.displayManager.sddm = {
+    enable = true;
+    wayland.enable = true;
+  };
+
+  # Audio
+  security.rtkit.enable = true;
+  services.pipewire = {
+    enable = true;
+    alsa.enable = true;
+    alsa.support32Bit = true;
+    pulse.enable = true;
+  };
+
+  # Bluetooth
+  hardware.bluetooth.enable = true;
+
+  # GPU
+  hardware.graphics = {
+    enable = true;
+    enable32Bit = true;
+  };
+
+  # Gaming
+  programs.steam.enable = true;
+  programs.gamemode.enable = true;
+
+  # Minimalna KDE
+  environment.plasma6.excludePackages = with pkgs.kdePackages; [
+    elisa gwenview okular kate khelpcenter konsole ark spectacle
+  ];
+
+  # Pakiety
+  environment.systemPackages = with pkgs; [
+    git vim wget curl htop
+    kdePackages.kscreen
+    kdePackages.plasma-nm
+    kdePackages.bluedevil
+    kdePackages.powerdevil
+    firefox
+    kitty
+  ];
+
+  # User
+  users.users.draxmen = {
+    isNormalUser = true;
+    description = "Draxmen";
+    extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
+    initialPassword = "changeme";
+  };
+
+  security.sudo.wheelNeedsPassword = true;
+
+  system.stateVersion = "24.11";
+}

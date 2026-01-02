@@ -12,9 +12,10 @@
       fira-code-symbols
       jetbrains-mono
       font-awesome
-      (nerdfonts.override { 
-        fonts = [ "FiraCode" "JetBrainsMono" "Hack" ]; 
-      })
+      # Nerd Fonts - nowa składnia
+      nerd-fonts.fira-code
+      nerd-fonts.jetbrains-mono
+      nerd-fonts.hack
     ];
     
     fontconfig = {

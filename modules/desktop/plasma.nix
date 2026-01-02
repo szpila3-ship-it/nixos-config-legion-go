@@ -25,11 +25,7 @@
     elisa
     gwenview
     okular
-    kate
     khelpcenter
-    konsole
-    ark
-    spectacle
     kwrited
     plasma-browser-integration
   ];
@@ -42,5 +38,9 @@
     powerdevil
     discover
     dolphin
+    kate
+    ark
+    spectrale
   ];
+
 }

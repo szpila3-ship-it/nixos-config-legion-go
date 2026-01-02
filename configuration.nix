@@ -23,7 +23,8 @@
     # Apps
     ./modules/apps/browsers.nix
     ./modules/apps/terminals.nix
-    
+    ./modules/apps/development.nix
+
     # Legion Go specific
     ./modules/legion-go/controller.nix
     ./modules/legion-go/display.nix

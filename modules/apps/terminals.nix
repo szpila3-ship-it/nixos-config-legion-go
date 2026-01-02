@@ -4,10 +4,11 @@
   environment.systemPackages = with pkgs; [
     kitty
     # alacritty
+    konsole
   ];
   
-  # Kitty domyślnie
+  # Terminal domyślnie
   environment.sessionVariables = {
-    TERMINAL = "kitty";
+    TERMINAL = "konsole";
   };
 }
